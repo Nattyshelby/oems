@@ -20,13 +20,13 @@ The database schema and seed script already exist (`database/OEMS_Database_Scrip
 | # | Workstream | User stories | Owner | Branch prefix |
 |---|---|---|---|---|
 | 1 | Authentication, shared foundation, user administration | US-01, US-10, US-17, US-18, US-19 | Natnael Abera | `feature/auth-` |
-| 2 | Exam management | US-11, US-13 | TBD | `feature/exams-` |
-| 3 | Question management | US-12 | TBD | `feature/questions-` |
-| 4 | Student exam taking | US-02, US-03, US-04, US-05 | TBD | `feature/taking-` |
-| 5 | Submission and grading | US-07, US-08, US-16, US-09 | TBD | `feature/grading-` |
-| 6 | Monitoring, reports and logs | US-06, US-14, US-15, US-20 | TBD | `feature/monitoring-` |
+| 2 | Exam management | US-11, US-13 | Ramadan Yusuf | `feature/exams-` |
+| 3 | Question management | US-12 | Yohannes Getaneh | `feature/questions-` |
+| 4 | Student exam taking | US-02, US-03, US-04, US-05 | Obsa Alemayehu | `feature/taking-` |
+| 5 | Submission and grading | US-07, US-08, US-16, US-09 | Surafel Mekonen | `feature/grading-` |
+| 6 | Monitoring, reports and logs | US-06, US-14, US-15, US-20 | Osama Dawud | `feature/monitoring-` |
 
-Remaining members: Osama Dawud (0861/15), Obsa Alemayehu (1779/15), Surafel Mekonen (0967/15), Ramadan Yusuf (0872/15), Yohannes Getaneh (1072/15). Fill in the owner column at the first team meeting and commit the change.
+Workstreams 2 to 6 were assigned randomly among the other five members. If two members agree to swap, update this table by pull request.
 
 ### Dependencies
 - Workstream 1 provides login, JWT, role checks, the app layout and shared components. Everyone else depends on it, so it ships first (milestone M1).

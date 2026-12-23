@@ -156,6 +156,25 @@ CREATE INDEX IX_Activity_Attempt    ON dbo.ActivityLog(AttemptId) WHERE AttemptI
 CREATE INDEX IX_Error_OccurredAt    ON dbo.ErrorLog(OccurredAt DESC);
 GO
 
+/* Integrity rule: an answer's question must belong to the same exam as its attempt.
+   (Two independent foreign keys cannot express this, so a trigger enforces it.) */
+CREATE TRIGGER dbo.TR_Answer_SameExam ON dbo.Answer
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN dbo.Attempt a ON a.AttemptId = i.AttemptId
+        JOIN dbo.Question q ON q.QuestionId = i.QuestionId
+        WHERE a.ExamId <> q.ExamId)
+    BEGIN
+        THROW 50001, 'The question does not belong to the exam of this attempt.', 1;
+    END
+END;
+GO
+
 /* --------------------------------- SEED DATA --------------------------------- */
 SET NOCOUNT ON;
 INSERT dbo.Role(RoleName) VALUES (N'Student'),(N'Instructor'),(N'Administrator');   -- 1,2,3

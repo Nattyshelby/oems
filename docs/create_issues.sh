@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
 # Creates one GitHub issue per user story. Run from the repo folder after `gh auth login`.
-# Assignees are GitHub usernames: replace the NAME_ placeholders below with the real usernames first.
+# Fill in the GitHub usernames below (people must already be collaborators who accepted the invitation).
+# Leave a name empty to create that person's issues unassigned.
+NATNAEL="Nattyshelby"
+RAMADAN=""
+YOHANNES=""
+OBSA=""
+SURAFEL=""
+OSAMA=""
 set -e
 
 for l in workstream-1 workstream-2 workstream-3 workstream-4 workstream-5 workstream-6 priority-high priority-medium; do gh label create "$l" --force >/dev/null; done
 
-gh issue create --title "US-01: Student Login" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$NATNAEL" ] && A=(--assignee "$NATNAEL")
+gh issue create "${A[@]}" --title "US-01: Student Login" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want log in using my registered credentials, so that I can securely access my examination dashboard.
 **Priority:** High  |  **Owner:** Natnael Abera  |  **Branch:** `feature/auth-<short-name>`
 **Figma screens:** L1 Login, L2 Login errors
@@ -30,7 +38,8 @@ gh issue create --title "US-01: Student Login" --label "workstream-1, priority-h
 ISSUE_BODY
 
 
-gh issue create --title "US-10: Instructor Login" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$NATNAEL" ] && A=(--assignee "$NATNAEL")
+gh issue create "${A[@]}" --title "US-10: Instructor Login" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a instructor, I want authenticate using my registered credentials, so that I can access examination management functions.
 **Priority:** High  |  **Owner:** Natnael Abera  |  **Branch:** `feature/auth-<short-name>`
 **Figma screens:** L1 Login, L2 Login errors
@@ -54,7 +63,8 @@ gh issue create --title "US-10: Instructor Login" --label "workstream-1, priorit
 ISSUE_BODY
 
 
-gh issue create --title "US-17: Administrator Login" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$NATNAEL" ] && A=(--assignee "$NATNAEL")
+gh issue create "${A[@]}" --title "US-17: Administrator Login" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a system administrator, I want authenticate using administrator credentials, so that I can securely manage the overall application.
 **Priority:** High  |  **Owner:** Natnael Abera  |  **Branch:** `feature/auth-<short-name>`
 **Figma screens:** L1 Login, L2 Login errors, E1 Access denied
@@ -78,7 +88,8 @@ gh issue create --title "US-17: Administrator Login" --label "workstream-1, prio
 ISSUE_BODY
 
 
-gh issue create --title "US-18: Manage User Accounts" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$NATNAEL" ] && A=(--assignee "$NATNAEL")
+gh issue create "${A[@]}" --title "US-18: Manage User Accounts" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a system administrator, I want register, update, and deactivate user accounts, so that I can control access to the examination system.
 **Priority:** High  |  **Owner:** Natnael Abera  |  **Branch:** `feature/auth-<short-name>`
 **Figma screens:** A1 User accounts, A2 Register user
@@ -106,7 +117,8 @@ gh issue create --title "US-18: Manage User Accounts" --label "workstream-1, pri
 ISSUE_BODY
 
 
-gh issue create --title "US-19: Manage User Roles and Permissions" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$NATNAEL" ] && A=(--assignee "$NATNAEL")
+gh issue create "${A[@]}" --title "US-19: Manage User Roles and Permissions" --label "workstream-1, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a system administrator, I want assign roles and control user permissions, so that each user accesses only authorized system functions.
 **Priority:** High  |  **Owner:** Natnael Abera  |  **Branch:** `feature/auth-<short-name>`
 **Figma screens:** A1 User accounts, A2 Register user, E1 Access denied
@@ -132,7 +144,8 @@ gh issue create --title "US-19: Manage User Roles and Permissions" --label "work
 ISSUE_BODY
 
 
-gh issue create --title "US-11: Create and Configure Examinations" --label "workstream-2, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$RAMADAN" ] && A=(--assignee "$RAMADAN")
+gh issue create "${A[@]}" --title "US-11: Create and Configure Examinations" --label "workstream-2, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a instructor, I want create and configure examinations, so that I can prepare online assessments for students.
 **Priority:** High  |  **Owner:** Ramadan Yusuf  |  **Branch:** `feature/exams-<short-name>`
 **Figma screens:** I1 My exams, I2 Exam details
@@ -158,7 +171,8 @@ gh issue create --title "US-11: Create and Configure Examinations" --label "work
 ISSUE_BODY
 
 
-gh issue create --title "US-13: Schedule and Assign Examinations" --label "workstream-2, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$RAMADAN" ] && A=(--assignee "$RAMADAN")
+gh issue create "${A[@]}" --title "US-13: Schedule and Assign Examinations" --label "workstream-2, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a instructor, I want schedule examinations and assign them to students, so that only eligible students can participate during the permitted period.
 **Priority:** High  |  **Owner:** Ramadan Yusuf  |  **Branch:** `feature/exams-<short-name>`
 **Figma screens:** I2 Exam details (schedule and assign)
@@ -184,7 +198,8 @@ gh issue create --title "US-13: Schedule and Assign Examinations" --label "works
 ISSUE_BODY
 
 
-gh issue create --title "US-12: Manage Examination Questions" --label "workstream-3, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$YOHANNES" ] && A=(--assignee "$YOHANNES")
+gh issue create "${A[@]}" --title "US-12: Manage Examination Questions" --label "workstream-3, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a instructor, I want add, edit, and delete examination questions, so that I can maintain accurate examination content.
 **Priority:** High  |  **Owner:** Yohannes Getaneh  |  **Branch:** `feature/questions-<short-name>`
 **Figma screens:** I3 Questions
@@ -210,7 +225,8 @@ gh issue create --title "US-12: Manage Examination Questions" --label "workstrea
 ISSUE_BODY
 
 
-gh issue create --title "US-02: View Available Examinations" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OBSA" ] && A=(--assignee "$OBSA")
+gh issue create "${A[@]}" --title "US-02: View Available Examinations" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want view examinations assigned to me, so that I can identify examinations available for participation.
 **Priority:** High  |  **Owner:** Obsa Alemayehu  |  **Branch:** `feature/taking-<short-name>`
 **Figma screens:** S1 My exams, E2 empty dashboard, E1
@@ -235,7 +251,8 @@ gh issue create --title "US-02: View Available Examinations" --label "workstream
 ISSUE_BODY
 
 
-gh issue create --title "US-03: Participate in an Online Examination" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OBSA" ] && A=(--assignee "$OBSA")
+gh issue create "${A[@]}" --title "US-03: Participate in an Online Examination" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want answer examination questions through the online interface, so that I can complete my assigned examination electronically.
 **Priority:** High  |  **Owner:** Obsa Alemayehu  |  **Branch:** `feature/taking-<short-name>`
 **Figma screens:** S2 Exam instructions, S3 Taking the exam (+S3m mobile)
@@ -260,7 +277,8 @@ gh issue create --title "US-03: Participate in an Online Examination" --label "w
 ISSUE_BODY
 
 
-gh issue create --title "US-04: Automatic Answer Saving" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OBSA" ] && A=(--assignee "$OBSA")
+gh issue create "${A[@]}" --title "US-04: Automatic Answer Saving" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want have my answers saved automatically whenever I select or change an answer, so that I do not lose my examination progress.
 **Priority:** High  |  **Owner:** Obsa Alemayehu  |  **Branch:** `feature/taking-<short-name>`
 **Figma screens:** S3 Taking the exam
@@ -285,7 +303,8 @@ gh issue create --title "US-04: Automatic Answer Saving" --label "workstream-4, 
 ISSUE_BODY
 
 
-gh issue create --title "US-05: Monitor Examination Countdown" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OBSA" ] && A=(--assignee "$OBSA")
+gh issue create "${A[@]}" --title "US-05: Monitor Examination Countdown" --label "workstream-4, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want see a continuously updated countdown timer, so that I can manage my examination time effectively.
 **Priority:** High  |  **Owner:** Obsa Alemayehu  |  **Branch:** `feature/taking-<short-name>`
 **Figma screens:** S3 Taking the exam (timer)
@@ -310,7 +329,8 @@ gh issue create --title "US-05: Monitor Examination Countdown" --label "workstre
 ISSUE_BODY
 
 
-gh issue create --title "US-07: Manual Examination Submission" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$SURAFEL" ] && A=(--assignee "$SURAFEL")
+gh issue create "${A[@]}" --title "US-07: Manual Examination Submission" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want submit my examination manually, so that I can finish before the allocated time expires.
 **Priority:** High  |  **Owner:** Surafel Mekonen  |  **Branch:** `feature/grading-<short-name>`
 **Figma screens:** S4 Confirm submission, S5 Submitted
@@ -335,7 +355,8 @@ gh issue create --title "US-07: Manual Examination Submission" --label "workstre
 ISSUE_BODY
 
 
-gh issue create --title "US-08: Automatic Examination Submission" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$SURAFEL" ] && A=(--assignee "$SURAFEL")
+gh issue create "${A[@]}" --title "US-08: Automatic Examination Submission" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want have my examination submitted automatically when the countdown expires, so that my completed answers are not lost because of a missed submission.
 **Priority:** High  |  **Owner:** Surafel Mekonen  |  **Branch:** `feature/grading-<short-name>`
 **Figma screens:** S5 Submitted (automatic variant)
@@ -360,7 +381,8 @@ gh issue create --title "US-08: Automatic Examination Submission" --label "works
 ISSUE_BODY
 
 
-gh issue create --title "US-16: Automatic Grading" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$SURAFEL" ] && A=(--assignee "$SURAFEL")
+gh issue create "${A[@]}" --title "US-16: Automatic Grading" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a instructor, I want have submitted objective examination answers graded automatically, so that examination evaluation is accurate and efficient.
 **Priority:** High  |  **Owner:** Surafel Mekonen  |  **Branch:** `feature/grading-<short-name>`
 **Figma screens:** No screen (server-side event); result shown in S6 and I5
@@ -386,7 +408,8 @@ gh issue create --title "US-16: Automatic Grading" --label "workstream-5, priori
 ISSUE_BODY
 
 
-gh issue create --title "US-09: View Examination Results" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$SURAFEL" ] && A=(--assignee "$SURAFEL")
+gh issue create "${A[@]}" --title "US-09: View Examination Results" --label "workstream-5, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want view my published examination results, so that I can understand my academic performance.
 **Priority:** High  |  **Owner:** Surafel Mekonen  |  **Branch:** `feature/grading-<short-name>`
 **Figma screens:** S6 My results, E2 empty
@@ -410,7 +433,8 @@ gh issue create --title "US-09: View Examination Results" --label "workstream-5,
 ISSUE_BODY
 
 
-gh issue create --title "US-06: Examination Focus-Loss Monitoring" --label "workstream-6, priority-medium" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OSAMA" ] && A=(--assignee "$OSAMA")
+gh issue create "${A[@]}" --title "US-06: Examination Focus-Loss Monitoring" --label "workstream-6, priority-medium" --body-file - <<'ISSUE_BODY'
 **User story:** As a student, I want have examination focus changes recorded, so that examination activity can be monitored transparently.
 **Priority:** Medium  |  **Owner:** Osama Dawud  |  **Branch:** `feature/monitoring-<short-name>`
 **Figma screens:** S3 Taking the exam (no visible UI; events only)
@@ -435,7 +459,8 @@ gh issue create --title "US-06: Examination Focus-Loss Monitoring" --label "work
 ISSUE_BODY
 
 
-gh issue create --title "US-14: Monitor Examination Activities" --label "workstream-6, priority-medium" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OSAMA" ] && A=(--assignee "$OSAMA")
+gh issue create "${A[@]}" --title "US-14: Monitor Examination Activities" --label "workstream-6, priority-medium" --body-file - <<'ISSUE_BODY'
 **User story:** As a instructor, I want monitor students' examination activities, so that I can review participation and possible examination irregularities.
 **Priority:** Medium  |  **Owner:** Osama Dawud  |  **Branch:** `feature/monitoring-<short-name>`
 **Figma screens:** I4 Monitor activity
@@ -460,7 +485,8 @@ gh issue create --title "US-14: Monitor Examination Activities" --label "workstr
 ISSUE_BODY
 
 
-gh issue create --title "US-15: View and Generate Examination Reports" --label "workstream-6, priority-high" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OSAMA" ] && A=(--assignee "$OSAMA")
+gh issue create "${A[@]}" --title "US-15: View and Generate Examination Reports" --label "workstream-6, priority-high" --body-file - <<'ISSUE_BODY'
 **User story:** As a instructor, I want view examination results and generate performance reports, so that I can evaluate student performance.
 **Priority:** High  |  **Owner:** Osama Dawud  |  **Branch:** `feature/monitoring-<short-name>`
 **Figma screens:** I5 Results and report, I6 Results empty
@@ -485,7 +511,8 @@ gh issue create --title "US-15: View and Generate Examination Reports" --label "
 ISSUE_BODY
 
 
-gh issue create --title "US-20: Monitor System Activities" --label "workstream-6, priority-medium" --body-file - <<'ISSUE_BODY'
+A=(); [ -n "$OSAMA" ] && A=(--assignee "$OSAMA")
+gh issue create "${A[@]}" --title "US-20: Monitor System Activities" --label "workstream-6, priority-medium" --body-file - <<'ISSUE_BODY'
 **User story:** As a system administrator, I want monitor system-wide examination and user activities, so that I can maintain system accountability and operational reliability.
 **Priority:** Medium  |  **Owner:** Osama Dawud  |  **Branch:** `feature/monitoring-<short-name>`
 **Figma screens:** A3 System monitoring

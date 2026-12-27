@@ -1,0 +1,10 @@
+@Oems.Api_HostAddress = http://localhost:5045
+
+### Login (returns a token)
+POST {{Oems.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "student1",
+  "password": "Student@123"
+}

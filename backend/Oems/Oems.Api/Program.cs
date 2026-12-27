@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Oems.Api.Data;
 using Oems.Api.Dtos;
+using Oems.Api.Middleware;
 using Oems.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +23,7 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
 builder.Services.AddDbContext<OemsDbContext>(o => o.UseSqlServer(connectionString));
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IActivityLogger, ActivityLogger>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(o =>
@@ -106,6 +108,8 @@ builder.Services.AddSwaggerGen(o =>
 var app = builder.Build();
 
 // ---- Request pipeline ----
+app.UseMiddleware<ExceptionHandlingMiddleware>(); // first, so it catches errors from everything below
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

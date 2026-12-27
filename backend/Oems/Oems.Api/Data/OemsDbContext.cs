@@ -37,6 +37,9 @@ public class OemsDbContext : DbContext
         b.Entity<ActivityLog>().ToTable("ActivityLog");
         b.Entity<ErrorLog>().ToTable("ErrorLog");
 
+        // Primary key whose name does not follow the ClassNameId convention
+        b.Entity<QuestionOption>().HasKey(x => x.OptionId);
+
         // Composite primary keys of the two associating tables
         b.Entity<ExamAssignment>().HasKey(x => new { x.ExamId, x.StudentId });
         b.Entity<Answer>().HasKey(x => new { x.AttemptId, x.QuestionId });

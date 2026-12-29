@@ -11,6 +11,7 @@ import InstructorExams from './pages/instructor/InstructorExams.jsx';
 import MonitorActivity from './pages/instructor/MonitorActivity.jsx';
 import ResultsReports from './pages/instructor/ResultsReports.jsx';
 import UserAccounts from './pages/admin/UserAccounts.jsx';
+import UserForm from './pages/admin/UserForm.jsx';
 import SystemMonitoring from './pages/admin/SystemMonitoring.jsx';
 
 // "/" sends each visitor to the right place: login, or the home page of their role.
@@ -49,6 +50,8 @@ export default function App() {
       <Route element={<ProtectedRoute roles={['Administrator']} />}>
         <Route element={<AppLayout />}>
           <Route path="/admin/users" element={<UserAccounts />} />
+          <Route path="/admin/users/new" element={<UserForm />} />
+          <Route path="/admin/users/:id/edit" element={<UserForm />} />
           <Route path="/admin/monitoring" element={<SystemMonitoring />} />
         </Route>
       </Route>

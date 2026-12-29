@@ -7,6 +7,8 @@ const PATHS = {
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v5h1" /></>,
   alert: <><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5h.01" /></>,
   warn: <><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></>,
+  check: <><path d="M5 12l5 5 9-10" /></>,
+  plus: <><path d="M12 5v14M5 12h14" /></>,
   lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
 };
 

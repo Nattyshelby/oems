@@ -176,6 +176,7 @@ export default function ExamForm() {
             <h2 style={{ fontSize: 16, marginBottom: 12 }}>Publishing</h2>
             <p className="sub">{exam.questionCount} question{exam.questionCount === 1 ? '' : 's'}, {exam.totalMarks} marks in total, {exam.assignedCount} student{exam.assignedCount === 1 ? '' : 's'} assigned.</p>
             <p className="sub" style={{ marginTop: 8 }}>{formatDateTime(exam.startTime)} to {formatDateTime(exam.deadline)}</p>
+            <Link className="btn ghost" style={{ marginTop: 12 }} to={`/instructor/exams/${exam.examId}/questions`}>Manage questions</Link>
             {publishProblems && (
               <div style={{ marginTop: 12 }}>
                 <Alert kind="error" title={publishProblems.message}>

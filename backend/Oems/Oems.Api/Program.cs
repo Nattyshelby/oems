@@ -24,6 +24,7 @@ builder.Services.AddDbContext<OemsDbContext>(o => o.UseSqlServer(connectionStrin
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IActivityLogger, ActivityLogger>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IExamService, ExamService>();
 
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(o =>

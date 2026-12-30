@@ -8,6 +8,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import StudentExams from './pages/student/StudentExams.jsx';
 import StudentResults from './pages/student/StudentResults.jsx';
 import InstructorExams from './pages/instructor/InstructorExams.jsx';
+import ExamForm from './pages/instructor/ExamForm.jsx';
 import MonitorActivity from './pages/instructor/MonitorActivity.jsx';
 import ResultsReports from './pages/instructor/ResultsReports.jsx';
 import UserAccounts from './pages/admin/UserAccounts.jsx';
@@ -42,6 +43,8 @@ export default function App() {
       <Route element={<ProtectedRoute roles={['Instructor']} />}>
         <Route element={<AppLayout />}>
           <Route path="/instructor/exams" element={<InstructorExams />} />
+          <Route path="/instructor/exams/new" element={<ExamForm />} />
+          <Route path="/instructor/exams/:id" element={<ExamForm />} />
           <Route path="/instructor/monitor" element={<MonitorActivity />} />
           <Route path="/instructor/results" element={<ResultsReports />} />
         </Route>

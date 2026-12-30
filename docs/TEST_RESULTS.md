@@ -18,8 +18,8 @@ Status values: `Not tested`, `Partly tested`, `Pass`, `Fail`.
 | US-08 | Automatic Examination Submission | 5 | Surafel Mekonen | Not tested |  |
 | US-09 | View Examination Results | 5 | Surafel Mekonen | Not tested |  |
 | US-10 | Instructor Login | 1 | Natnael Abera | Pass | 27 Dec 2026 |
-| US-11 | Create and Configure Examinations | 2 | Ramadan Yusuf | Partly tested | 30 Dec 2026 |
-| US-12 | Manage Examination Questions | 3 | Yohannes Getaneh | Not tested |  |
+| US-11 | Create and Configure Examinations | 2 | Ramadan Yusuf | Pass | 30 Dec 2026 |
+| US-12 | Manage Examination Questions | 3 | Yohannes Getaneh | Pass | 30 Dec 2026 |
 | US-13 | Schedule and Assign Examinations | 2 | Ramadan Yusuf | Partly tested | 30 Dec 2026 |
 | US-14 | Monitor Examination Activities | 6 | Osama Dawud | Not tested |  |
 | US-15 | View and Generate Examination Reports | 6 | Osama Dawud | Not tested |  |
@@ -84,7 +84,7 @@ Tested 30 Dec 2026 by Ramadan Yusuf as `instructor1`.
 | 6 | Students cannot use exam endpoints | As `student1`, call any `/api/exams` endpoint | 403 | Pass (API) |
 | 7 | Screens: My exams list, filter, delete | Use My exams | List, filter and delete with confirmation work | Pass |
 | 8 | Screen: create exam with field errors | Save an empty form, then a bad date | Red field messages; a valid exam is saved | Pass |
-| 9 | Publish an exam with 5 or more valid questions | Add 5 questions (workstream 3), then publish | Status Published, shown as Scheduled or Open | Not tested (needs US-12) |
+| 9 | Publish an exam with 5 or more valid questions | Add 5 questions (workstream 3), then publish | Status Published, shown as Scheduled or Open | Pass (after US-12 was merged, 30 Dec 2026) |
 
 ### US-13: Schedule and assign examinations
 
@@ -95,6 +95,25 @@ Tested 30 Dec 2026 by Ramadan Yusuf as `instructor1`.
 | 3 | Screen: student picker | Tick students, Save students, refresh the page | Ticks are kept and the count is shown | Pass |
 | 4 | A student who already started cannot be removed | Remove a student who has an attempt | 409 | Not tested (needs attempts from US-02 to US-05) |
 | 5 | Only assigned students can start the exam; no start after the deadline | Student side of the exam | Access denied for others and after the deadline | Not tested (workstream 4) |
+
+### US-12: Manage examination questions
+
+Tested 30 Dec 2026 by Yohannes Getaneh as `instructor1`, on exam 3.
+
+| # | Test case | Steps | Expected result | Result |
+|---|---|---|---|---|
+| 1 | List questions | `GET /api/exams/3/questions` | 2 questions with options and the correct answer | Pass (API) |
+| 2 | Add a question | `POST` a valid multiple-choice question | 201, added at the end | Pass (API) |
+| 3 | Invalid options are rejected | `POST` with two correct options, or a true/false with three options | 400 with a message | Pass (API) |
+| 4 | Edit a question | `PUT` a question with a different correct answer, then `GET` | The change is stored | Pass (API) |
+| 5 | Reorder questions | `PUT /api/exams/3/questions/order` with a new order | Questions come back in that order | Pass (API) |
+| 6 | Delete a question | `DELETE` a question | 204; it no longer appears | Pass (API) |
+| 7 | Locked exam | `POST` or `DELETE` on exam 2 (has attempts) | 409 | Pass (API) |
+| 8 | Other instructor's exam is hidden | As `instructor2`, `GET` the questions of exam 3 | 404 | Pass (API) |
+| 9 | Students cannot use question endpoints | As `student1`, call any questions endpoint | 403 | Pass (API) |
+| 10 | Screen: add, edit, delete, reorder | Use Manage questions on exam 3 | All four actions work; delete asks for confirmation | Pass |
+| 11 | Screen: editor validation | Save with empty text, empty options and no correct answer | Messages are shown; nothing is saved | Pass |
+| 12 | Publish after adding questions | Add questions to reach 5 or more, then Publish exam | Exam is published | Pass |
 
 ## Other workstreams
 

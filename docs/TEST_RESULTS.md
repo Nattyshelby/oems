@@ -18,9 +18,9 @@ Status values: `Not tested`, `Partly tested`, `Pass`, `Fail`.
 | US-08 | Automatic Examination Submission | 5 | Surafel Mekonen | Not tested |  |
 | US-09 | View Examination Results | 5 | Surafel Mekonen | Not tested |  |
 | US-10 | Instructor Login | 1 | Natnael Abera | Pass | 27 Dec 2026 |
-| US-11 | Create and Configure Examinations | 2 | Ramadan Yusuf | Not tested |  |
+| US-11 | Create and Configure Examinations | 2 | Ramadan Yusuf | Partly tested | 30 Dec 2026 |
 | US-12 | Manage Examination Questions | 3 | Yohannes Getaneh | Not tested |  |
-| US-13 | Schedule and Assign Examinations | 2 | Ramadan Yusuf | Not tested |  |
+| US-13 | Schedule and Assign Examinations | 2 | Ramadan Yusuf | Partly tested | 30 Dec 2026 |
 | US-14 | Monitor Examination Activities | 6 | Osama Dawud | Not tested |  |
 | US-15 | View and Generate Examination Reports | 6 | Osama Dawud | Not tested |  |
 | US-16 | Automatic Grading | 5 | Surafel Mekonen | Not tested |  |
@@ -69,6 +69,32 @@ Tester: Natnael Abera. Environment: .NET 10 API (`https://localhost:7227`), SQL 
 | 2 | Students cannot use admin endpoints | Log in as `student1`, call `GET /api/users` | 403 | Pass (API) |
 | 3 | Role change is logged | Open `dbo.ActivityLog` | `RoleChanged` row | Pass (API) |
 | 4 | Screen: change a role on the edit page | Edit a user, pick another role, save | Role changes; list shows new badge | Not tested |
+
+### US-11: Create and configure examinations
+
+Tested 30 Dec 2026 by Ramadan Yusuf as `instructor1`.
+
+| # | Test case | Steps | Expected result | Result |
+|---|---|---|---|---|
+| 1 | Invalid schedule is rejected | `POST /api/exams` with a deadline before the start time | 400 with "The deadline must be later than the start time." | Pass (API) |
+| 2 | Create an exam | `POST /api/exams` with valid data | 201, status Draft | Pass (API) |
+| 3 | Publish without enough questions | `POST /api/exams/{id}/publish` on an exam with no questions | 409 with the "at least 5 valid questions" message | Pass (API) |
+| 4 | List my exams | `GET /api/exams` | The instructor's exams, with question and student counts | Pass (API) |
+| 5 | Exams of other instructors are hidden | As `instructor2`, `GET` an exam of `instructor1` | 404 | Pass (API) |
+| 6 | Students cannot use exam endpoints | As `student1`, call any `/api/exams` endpoint | 403 | Pass (API) |
+| 7 | Screens: My exams list, filter, delete | Use My exams | List, filter and delete with confirmation work | Pass |
+| 8 | Screen: create exam with field errors | Save an empty form, then a bad date | Red field messages; a valid exam is saved | Pass |
+| 9 | Publish an exam with 5 or more valid questions | Add 5 questions (workstream 3), then publish | Status Published, shown as Scheduled or Open | Not tested (needs US-12) |
+
+### US-13: Schedule and assign examinations
+
+| # | Test case | Steps | Expected result | Result |
+|---|---|---|---|---|
+| 1 | Deadline earlier than start is rejected | See US-11 test 1 | 400 | Pass (API) |
+| 2 | Assign students | `PUT /api/exams/{id}/assignments` with `{"studentIds":[4,5]}` | Returns the two students | Pass (API) |
+| 3 | Screen: student picker | Tick students, Save students, refresh the page | Ticks are kept and the count is shown | Pass |
+| 4 | A student who already started cannot be removed | Remove a student who has an attempt | 409 | Not tested (needs attempts from US-02 to US-05) |
+| 5 | Only assigned students can start the exam; no start after the deadline | Student side of the exam | Access denied for others and after the deadline | Not tested (workstream 4) |
 
 ## Other workstreams
 

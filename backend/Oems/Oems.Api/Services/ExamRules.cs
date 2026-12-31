@@ -24,6 +24,16 @@ public static class ExamRules
     public static string GetPhase(Exam exam, DateTime utcNow) =>
         GetPhase(exam.Status, exam.StartTime, exam.Deadline, utcNow);
 
+    /// <summary>
+    /// When an attempt must end: the earlier of "start + duration" and the exam deadline.
+    /// Used by answer saving (US-04), the countdown (US-05) and submission (US-07, US-08).
+    /// </summary>
+    public static DateTime GetAttemptEnd(DateTime startedAt, int durationMinutes, DateTime deadline)
+    {
+        var byDuration = startedAt.AddMinutes(durationMinutes);
+        return byDuration < deadline ? byDuration : deadline;
+    }
+
     /// <summary>All times are stored in UTC. A value without a time zone is treated as UTC.</summary>
     public static DateTime ToUtc(DateTime value) => value.Kind switch
     {

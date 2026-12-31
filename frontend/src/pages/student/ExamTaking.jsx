@@ -1,24 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { getAttempt, saveAnswer } from '../../api/student.js';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { autoSubmitAttempt, getAttempt, saveAnswer, submitAttempt } from '../../api/student.js';
 import Alert from '../../components/Alert.jsx';
 import Badge from '../../components/Badge.jsx';
+import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import { formatRemaining } from './examStatus.js';
 
 /**
  * Taking the exam: questions, automatic answer saving (US-04) and the countdown (US-05).
  * Figma: S3 Taking the exam.
  *
- * Workstream 5 adds the submit button and the automatic submission: see `onTimeUp` and the footer below.
+ * Submitting (US-07, S4) and the automatic submission at zero (US-08) are at the bottom of this file.
  */
 export default function ExamTaking() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [attempt, setAttempt] = useState(null);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState({});   // questionId -> optionId
   const [saveState, setSaveState] = useState({}); // questionId -> 'saving' | 'saved' | 'error'
   const [remaining, setRemaining] = useState(null);
   const [timeUp, setTimeUp] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
   const offset = useRef(0); // server clock minus browser clock, in ms
 
   useEffect(() => {
@@ -30,8 +35,42 @@ export default function ExamTaking() {
     }).catch((err) => setError(err.message));
   }, [id]);
 
-  // Called once when the countdown reaches zero. Workstream 5 (US-08) submits the exam here.
+  // Called when the countdown reaches zero: lock the answers. The automatic submission starts below.
   const onTimeUp = useCallback(() => setTimeUp(true), []);
+
+  // US-08: when time is over, ask the server to submit. It waits a moment for answers that are still being saved.
+  // If this fails (for example the connection is lost), the server submits the attempt by itself shortly afterwards.
+  useEffect(() => {
+    if (!timeUp) return undefined;
+    let cancelled = false;
+    (async () => {
+      for (let i = 0; i < 4 && !cancelled; i += 1) {
+        await new Promise((r) => setTimeout(r, i === 0 ? 1500 : 2000));
+        try {
+          await autoSubmitAttempt(id);
+          if (!cancelled) navigate(`/student/attempts/${id}/submitted`, { replace: true });
+          return;
+        } catch (err) {
+          if (i === 3 && !cancelled) setSubmitError('Your exam could not be submitted from this page. Your saved answers are kept and the system will submit them automatically.');
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [timeUp, id, navigate]);
+
+  // US-07: manual submission after the student confirms.
+  const confirmSubmit = async () => {
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await submitAttempt(id);
+      navigate(`/student/attempts/${id}/submitted`, { replace: true });
+    } catch (err) {
+      setConfirming(false);
+      setSubmitError(err.message);
+      setSubmitting(false);
+    }
+  };
 
   // The countdown is based on the server's end time, corrected for the browser's clock.
   useEffect(() => {
@@ -64,9 +103,7 @@ export default function ExamTaking() {
 
   if (error) return (<><Link to="/student/exams">Back to my exams</Link><Alert kind="error" title="The exam could not be opened">{error}</Alert></>);
   if (!attempt) return <p className="hint">Loading exam...</p>;
-  if (attempt.isSubmitted) {
-    return (<><Link to="/student/exams">Back to my exams</Link><Alert kind="ok" title="Exam submitted">Your answers have been submitted. You cannot change them.</Alert></>);
-  }
+  if (attempt.isSubmitted) return <Navigate to={`/student/attempts/${id}/submitted`} replace />;
 
   const answered = attempt.questions.filter((q) => selected[q.questionId]).length;
   const failed = Object.values(saveState).filter((s) => s === 'error').length;
@@ -88,6 +125,7 @@ export default function ExamTaking() {
       </div>
 
       {timeUp && <Alert kind="warn" title="Time is over">Answers can no longer be changed.</Alert>}
+      {submitError && <Alert kind="error" title="Submission problem">{submitError}</Alert>}
       {failed > 0 && !timeUp && <Alert kind="error" title="Some answers are not saved">Check your connection, then select those answers again.</Alert>}
 
       {attempt.questions.map((q, i) => (
@@ -113,7 +151,18 @@ export default function ExamTaking() {
         </section>
       ))}
 
-      {/* Workstream 5 (US-07): the "Submit exam" button and its confirmation go here. */}
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <button className="btn primary" disabled={locked} onClick={() => setConfirming(true)}>Submit exam</button>
+      </div>
+
+      {confirming && (
+        <ConfirmDialog title="Submit your exam?" confirmLabel="Submit exam" busy={submitting} onConfirm={confirmSubmit} onCancel={() => setConfirming(false)}>
+          {answered < attempt.questions.length
+            ? `You have answered ${answered} of ${attempt.questions.length} questions. Unanswered questions earn no marks. `
+            : 'You have answered every question. '}
+          After you submit, you cannot change your answers.
+        </ConfirmDialog>
+      )}
     </>
   );
 }

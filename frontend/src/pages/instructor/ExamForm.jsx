@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { createExam, getAssignments, getExam, publishExam, searchStudents, setAssignments, updateExam } from '../../api/exams.js';
+import { createExam, getAssignments, getExam, publishExam, publishResults, searchStudents, setAssignments, unpublishResults, updateExam } from '../../api/exams.js';
 import Alert from '../../components/Alert.jsx';
 import Badge from '../../components/Badge.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
@@ -39,6 +39,8 @@ export default function ExamForm() {
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishProblems, setPublishProblems] = useState(null);
+  const [resultsBusy, setResultsBusy] = useState(false);
+  const [resultsError, setResultsError] = useState(null);
 
   const fill = (e) => {
     setExam(e);
@@ -129,6 +131,21 @@ export default function ExamForm() {
     }
   };
 
+  // Show or hide the students' results (US-09). The API refuses while someone is still taking the exam.
+  const toggleResults = async () => {
+    setResultsBusy(true);
+    setResultsError(null);
+    try {
+      await (exam.isResultsPublished ? unpublishResults(id) : publishResults(id));
+      fill(await getExam(id));
+      setNotice({ title: exam.isResultsPublished ? 'Results hidden' : 'Results published', message: exam.isResultsPublished ? 'Students can no longer see their results.' : 'Students can now see their results under My results.' });
+    } catch (err) {
+      setResultsError(err.message);
+    } finally {
+      setResultsBusy(false);
+    }
+  };
+
   if (loading) return <p className="hint">Loading exam...</p>;
   if (loadError) {
     return (<><Link to="/instructor/exams">Back to my exams</Link><Alert kind="error" title="The exam could not be loaded">{loadError}</Alert></>);
@@ -187,6 +204,16 @@ export default function ExamForm() {
             {published
               ? <div style={{ marginTop: 12 }}><Alert kind="ok" title="Published">Students assigned below can take this exam.</Alert></div>
               : <button className="btn primary" style={{ marginTop: 16 }} onClick={() => setConfirmPublish(true)}>Publish exam</button>}
+            {published && (
+              <div style={{ marginTop: 16 }}>
+                <h3 style={{ fontSize: 14, marginBottom: 6 }}>Results</h3>
+                {resultsError && <Alert kind="error" title="Results were not changed">{resultsError}</Alert>}
+                <p className="sub" style={{ marginBottom: 8 }}>{exam.isResultsPublished ? 'Students can see their results.' : 'Students cannot see their results yet.'}</p>
+                <button className="btn ghost" disabled={resultsBusy} onClick={toggleResults}>
+                  {resultsBusy ? 'Please wait...' : exam.isResultsPublished ? 'Hide results' : 'Publish results'}
+                </button>
+              </div>
+            )}
           </section>
         )}
       </div>

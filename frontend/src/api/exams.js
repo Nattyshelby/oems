@@ -11,3 +11,7 @@ export const publishExam = (id) => api(`/api/exams/${id}/publish`, { method: 'PO
 export const searchStudents = (search = '') => api(`/api/exams/students?search=${encodeURIComponent(search)}`);
 export const getAssignments = (id) => api(`/api/exams/${id}/assignments`);
 export const setAssignments = (id, studentIds) => api(`/api/exams/${id}/assignments`, { method: 'PUT', body: { studentIds } });
+
+// Results visibility (workstream 5).
+export const publishResults = (id) => api(`/api/exams/${id}/results/publish`, { method: 'POST' });
+export const unpublishResults = (id) => api(`/api/exams/${id}/results/unpublish`, { method: 'POST' });

@@ -9,10 +9,10 @@ Status values: `Not tested`, `Partly tested`, `Pass`, `Fail`.
 | Story | Title | Workstream | Owner | Status | Last tested |
 |---|---|---|---|---|---|
 | US-01 | Student Login | 1 | Natnael Abera | Pass | 27 Dec 2026 |
-| US-02 | View Available Examinations | 4 | Obsa Alemayehu | Not tested |  |
-| US-03 | Participate in an Online Examination | 4 | Obsa Alemayehu | Not tested |  |
-| US-04 | Automatic Answer Saving | 4 | Obsa Alemayehu | Not tested |  |
-| US-05 | Monitor Examination Countdown | 4 | Obsa Alemayehu | Not tested |  |
+| US-02 | View Available Examinations | 4 | Obsa Alemayehu | Pass | 31 Dec 2026 |
+| US-03 | Participate in an Online Examination | 4 | Obsa Alemayehu | Pass | 31 Dec 2026 |
+| US-04 | Automatic Answer Saving | 4 | Obsa Alemayehu | Pass | 31 Dec 2026 |
+| US-05 | Monitor Examination Countdown | 4 | Obsa Alemayehu | Partly tested | 31 Dec 2026 |
 | US-06 | Examination Focus-Loss Monitoring | 6 | Osama Dawud | Not tested |  |
 | US-07 | Manual Examination Submission | 5 | Surafel Mekonen | Not tested |  |
 | US-08 | Automatic Examination Submission | 5 | Surafel Mekonen | Not tested |  |
@@ -114,6 +114,51 @@ Tested 30 Dec 2026 by Yohannes Getaneh as `instructor1`, on exam 3.
 | 10 | Screen: add, edit, delete, reorder | Use Manage questions on exam 3 | All four actions work; delete asks for confirmation | Pass |
 | 11 | Screen: editor validation | Save with empty text, empty options and no correct answer | Messages are shown; nothing is saved | Pass |
 | 12 | Publish after adding questions | Add questions to reach 5 or more, then Publish exam | Exam is published | Pass |
+
+### US-02: View available examinations
+
+Tested 31 Dec 2026 by Obsa Alemayehu as a student.
+
+| # | Test case | Steps | Expected result | Result |
+|---|---|---|---|---|
+| 1 | Only assigned exams are listed | `GET /api/student/exams` as `student1` | Exams assigned to the student, each with a status; no draft exams | Pass (API) |
+| 2 | Exam that has not started | Assign an exam that starts tomorrow, open the list and try to start it | Status Scheduled; the Start button is disabled; `POST` attempt returns 403 | Pass |
+| 3 | Exam past its deadline | Open an exam whose deadline has passed | Status Closed; starting it returns 403 | Pass |
+| 4 | Exam assigned to someone else | `GET /api/student/exams/{id}` for an exam not assigned to the student | 403 | Pass (API) |
+| 5 | Empty state | Log in as a student with no assigned exams | "No exams have been assigned to you yet" message | Pass |
+| 6 | Screen: My exams | Open My exams as a student | Cards with status badges and the right button (Start, Continue or View) | Pass |
+
+### US-03: Participate in an online examination
+
+| # | Test case | Steps | Expected result | Result |
+|---|---|---|---|---|
+| 1 | Start an exam | `POST /api/exams/1/attempts` as `student1` | 201; questions are returned and the countdown starts | Pass (API) |
+| 2 | Second attempt is prevented | Start the same exam again | 409 | Pass (API) |
+| 3 | No answer key is sent | `GET /api/attempts/{id}` | No `isCorrect` field anywhere in the response | Pass (API) |
+| 4 | Not started or past the deadline | Start an exam that is Scheduled or Closed | 403 with a message | Pass (API) |
+| 5 | Draft exam | `POST /api/exams/3/attempts` | Refused (404) | Pass (API) |
+| 6 | Another student's attempt | Open `student1`'s attempt as another student | 404 | Pass (API) |
+| 7 | Screens: instructions and exam page | Start an exam from the instructions page | Questions are shown with the timer; Continue returns to the same attempt | Pass |
+
+### US-04: Automatic answer saving
+
+| # | Test case | Steps | Expected result | Result |
+|---|---|---|---|---|
+| 1 | Save an answer | `PUT /api/attempts/{id}/answers/{questionId}` with a valid option | 200 with the saved option | Pass (API) |
+| 2 | Change an answer | Save a different option for the same question | The saved answer is updated (this exposed the trigger and OUTPUT bug, fixed in `OemsDbContext.cs`) | Pass (API) |
+| 3 | Option of another question | Save an option that belongs to a different question | 400 | Pass (API) |
+| 4 | Screen: saved confirmation | Select and change answers | "Saving..." then "Saved"; answers are kept after a refresh | Pass |
+| 5 | Screen: failed save | Stop the API, then select an answer | Red "Not saved" message and the error box | Pass |
+
+### US-05: Monitor examination countdown
+
+| # | Test case | Steps | Expected result | Result |
+|---|---|---|---|---|
+| 1 | Server end time | `GET /api/attempts/{id}` | `endsAt` is the earlier of start + duration and the deadline; `serverTime` is returned | Pass (API) |
+| 2 | Countdown ticks every second | Open the exam page | Remaining time decreases by one second; continues after a refresh | Pass |
+| 3 | Time reaches zero | Let the countdown end | Answers lock and "Time is over" is shown | Pass |
+| 4 | Automatic submission at zero | Let the countdown end | The exam is submitted automatically | Not tested (needs US-08, workstream 5) |
+| 5 | No changes after submission | Try to change an answer of a submitted attempt | 409 | Not tested (needs US-07, workstream 5) |
 
 ## Other workstreams
 

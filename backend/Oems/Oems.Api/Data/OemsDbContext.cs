@@ -32,7 +32,9 @@ public class OemsDbContext : DbContext
         b.Entity<QuestionOption>().ToTable("QuestionOption");
         b.Entity<ExamAssignment>().ToTable("ExamAssignment");
         b.Entity<Attempt>().ToTable("Attempt");
-        b.Entity<Answer>().ToTable("Answer");
+        // Answer has the trigger TR_Answer_SameExam. SQL Server does not allow EF Core's default
+        // "UPDATE ... OUTPUT" on a table with a trigger, so that clause is switched off for this table.
+        b.Entity<Answer>().ToTable("Answer", t => t.UseSqlOutputClause(false));
         b.Entity<Result>().ToTable("Result");
         b.Entity<ActivityLog>().ToTable("ActivityLog");
         b.Entity<ErrorLog>().ToTable("ErrorLog");

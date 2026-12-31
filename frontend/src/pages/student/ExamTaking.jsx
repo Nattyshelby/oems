@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getAttempt, saveAnswer } from '../../api/student.js';
+import Alert from '../../components/Alert.jsx';
+import Badge from '../../components/Badge.jsx';
+import { formatRemaining } from './examStatus.js';
+
+/**
+ * Taking the exam: questions, automatic answer saving (US-04) and the countdown (US-05).
+ * Figma: S3 Taking the exam.
+ *
+ * Workstream 5 adds the submit button and the automatic submission: see `onTimeUp` and the footer below.
+ */
+export default function ExamTaking() {
+  const { id } = useParams();
+  const [attempt, setAttempt] = useState(null);
+  const [error, setError] = useState(null);
+  const [selected, setSelected] = useState({});   // questionId -> optionId
+  const [saveState, setSaveState] = useState({}); // questionId -> 'saving' | 'saved' | 'error'
+  const [remaining, setRemaining] = useState(null);
+  const [timeUp, setTimeUp] = useState(false);
+  const offset = useRef(0); // server clock minus browser clock, in ms
+
+  useEffect(() => {
+    getAttempt(id).then((a) => {
+      offset.current = new Date(a.serverTime).getTime() - Date.now();
+      setAttempt(a);
+      setSelected(Object.fromEntries(a.answers.map((x) => [x.questionId, x.selectedOptionId])));
+      setSaveState(Object.fromEntries(a.answers.map((x) => [x.questionId, 'saved'])));
+    }).catch((err) => setError(err.message));
+  }, [id]);
+
+  // Called once when the countdown reaches zero. Workstream 5 (US-08) submits the exam here.
+  const onTimeUp = useCallback(() => setTimeUp(true), []);
+
+  // The countdown is based on the server's end time, corrected for the browser's clock.
+  useEffect(() => {
+    if (!attempt || attempt.isSubmitted) return undefined;
+    const endsAt = new Date(attempt.endsAt).getTime();
+    const tick = () => {
+      const left = (endsAt - (Date.now() + offset.current)) / 1000;
+      setRemaining(Math.max(0, left));
+      if (left <= 0) { clearInterval(timer); onTimeUp(); }
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
+    return () => clearInterval(timer);
+  }, [attempt, onTimeUp]);
+
+  const locked = timeUp || Boolean(attempt?.isSubmitted);
+
+  const choose = async (questionId, optionId) => {
+    if (locked) return;
+    setSelected((s) => ({ ...s, [questionId]: optionId }));
+    setSaveState((s) => ({ ...s, [questionId]: 'saving' }));
+    try {
+      await saveAnswer(id, questionId, optionId);
+      setSaveState((s) => ({ ...s, [questionId]: 'saved' }));
+    } catch (err) {
+      setSaveState((s) => ({ ...s, [questionId]: 'error' }));
+      if (err.status === 409) setTimeUp(true); // time is over or already submitted
+    }
+  };
+
+  if (error) return (<><Link to="/student/exams">Back to my exams</Link><Alert kind="error" title="The exam could not be opened">{error}</Alert></>);
+  if (!attempt) return <p className="hint">Loading exam...</p>;
+  if (attempt.isSubmitted) {
+    return (<><Link to="/student/exams">Back to my exams</Link><Alert kind="ok" title="Exam submitted">Your answers have been submitted. You cannot change them.</Alert></>);
+  }
+
+  const answered = attempt.questions.filter((q) => selected[q.questionId]).length;
+  const failed = Object.values(saveState).filter((s) => s === 'error').length;
+  const low = remaining !== null && remaining <= 300;
+
+  return (
+    <>
+      <div className="row spread" style={{ position: 'sticky', top: 0, zIndex: 5, background: 'var(--bg, #fff)', padding: '8px 0' }}>
+        <div>
+          <span className="eyebrow">Exam in progress</span>
+          <h1 className="title" style={{ fontSize: 22 }}>{attempt.title}</h1>
+        </div>
+        <div className="row" style={{ gap: 12 }}>
+          <Badge color="grey">{answered} of {attempt.questions.length} answered</Badge>
+          <span role="timer" aria-live="off" style={{ fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: low ? 'var(--red, #B3261E)' : 'inherit' }}>
+            {remaining === null ? '--:--' : formatRemaining(remaining)}
+          </span>
+        </div>
+      </div>
+
+      {timeUp && <Alert kind="warn" title="Time is over">Answers can no longer be changed.</Alert>}
+      {failed > 0 && !timeUp && <Alert kind="error" title="Some answers are not saved">Check your connection, then select those answers again.</Alert>}
+
+      {attempt.questions.map((q, i) => (
+        <section className="card" key={q.questionId}>
+          <div className="row spread" style={{ alignItems: 'flex-start' }}>
+            <b>Question {i + 1}</b>
+            <span className="hint" aria-live="polite">
+              {saveState[q.questionId] === 'saving' && 'Saving...'}
+              {saveState[q.questionId] === 'saved' && 'Saved'}
+              {saveState[q.questionId] === 'error' && <span className="errtxt">Not saved. Select again to retry.</span>}
+            </span>
+          </div>
+          <p style={{ margin: '8px 0 12px' }}>{q.questionText} <span className="hint">({q.marks} mark{q.marks === 1 ? '' : 's'})</span></p>
+          <div className="col" style={{ gap: 8 }} role="radiogroup" aria-label={`Question ${i + 1}`}>
+            {q.options.map((o) => (
+              <label key={o.optionId} className="toggle" style={{ cursor: locked ? 'default' : 'pointer' }}>
+                <input type="radio" className="chk" name={`q${q.questionId}`} checked={selected[q.questionId] === o.optionId}
+                       disabled={locked} onChange={() => choose(q.questionId, o.optionId)} />
+                <span>{o.optionText}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {/* Workstream 5 (US-07): the "Submit exam" button and its confirmation go here. */}
+    </>
+  );
+}

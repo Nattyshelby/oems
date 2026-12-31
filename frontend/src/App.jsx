@@ -6,6 +6,8 @@ import AccessDeniedPage from './pages/AccessDeniedPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import StudentExams from './pages/student/StudentExams.jsx';
+import ExamInstructions from './pages/student/ExamInstructions.jsx';
+import ExamTaking from './pages/student/ExamTaking.jsx';
 import StudentResults from './pages/student/StudentResults.jsx';
 import InstructorExams from './pages/instructor/InstructorExams.jsx';
 import ExamForm from './pages/instructor/ExamForm.jsx';
@@ -37,6 +39,8 @@ export default function App() {
       <Route element={<ProtectedRoute roles={['Student']} />}>
         <Route element={<AppLayout />}>
           <Route path="/student/exams" element={<StudentExams />} />
+          <Route path="/student/exams/:id" element={<ExamInstructions />} />
+          <Route path="/student/attempts/:id" element={<ExamTaking />} />
           <Route path="/student/results" element={<StudentResults />} />
         </Route>
       </Route>

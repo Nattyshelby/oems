@@ -26,17 +26,20 @@ public class StudentExamService : IStudentExamService
 
     private readonly OemsDbContext _db;
     private readonly IActivityLogger _log;
+    private readonly ISubmissionService _submissions;
 
-    public StudentExamService(OemsDbContext db, IActivityLogger log)
+    public StudentExamService(OemsDbContext db, IActivityLogger log, ISubmissionService submissions)
     {
         _db = db;
         _log = log;
+        _submissions = submissions;
     }
 
     // ---------------------------------------------------------------- US-02: list and details
 
     public async Task<List<StudentExamDto>> ListAsync(int studentId)
     {
+        await _submissions.FinalizeExpiredAsync(studentId: studentId); // US-08: close attempts whose time is over
         var exams = await AssignedExams(studentId).OrderBy(e => e.StartTime).ToListAsync();
         var attempts = await _db.Attempts.AsNoTracking().Where(a => a.StudentId == studentId).ToListAsync();
         var counts = await CountsAsync(exams.Select(e => e.ExamId).ToList());
@@ -46,6 +49,7 @@ public class StudentExamService : IStudentExamService
 
     public async Task<StudentExamDto> GetAsync(int examId, int studentId)
     {
+        await _submissions.FinalizeExpiredAsync(studentId: studentId);
         var exam = await FindAssignedExamAsync(examId, studentId);
         var attempt = await _db.Attempts.AsNoTracking().FirstOrDefaultAsync(a => a.ExamId == examId && a.StudentId == studentId);
         var counts = await CountsAsync(new List<int> { examId });
@@ -92,6 +96,7 @@ public class StudentExamService : IStudentExamService
 
     public async Task<AttemptDto> GetAttemptAsync(int attemptId, int studentId)
     {
+        await _submissions.FinalizeExpiredAsync(studentId: studentId);
         var attempt = await FindOwnAttemptAsync(attemptId, studentId);
         var exam = await _db.Exams.AsNoTracking().FirstAsync(e => e.ExamId == attempt.ExamId);
         var submitted = attempt.SubmittedAt != null;
@@ -140,7 +145,10 @@ public class StudentExamService : IStudentExamService
         var exam = await _db.Exams.AsNoTracking().FirstAsync(e => e.ExamId == attempt.ExamId);
         var endsAt = ExamRules.GetAttemptEnd(attempt.StartedAt, exam.DurationMinutes, exam.Deadline);
         if (DateTime.UtcNow > endsAt + SaveGrace)
+        {
+            await _submissions.FinalizeExpiredAsync(studentId: studentId); // US-08: submit it now
             throw new ApiException(StatusCodes.Status409Conflict, "Time is over. Answers can no longer be changed.");
+        }
 
         // The question must belong to this attempt's exam, and the option to that question.
         var questionInExam = await _db.Questions.AnyAsync(q => q.QuestionId == questionId && q.ExamId == attempt.ExamId);

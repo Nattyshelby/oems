@@ -30,6 +30,8 @@ builder.Services.AddScoped<IStudentExamService, StudentExamService>();
 builder.Services.AddScoped<IGradingService, GradingService>();
 builder.Services.AddScoped<ISubmissionService, SubmissionService>();
 builder.Services.AddScoped<IResultService, ResultService>();
+builder.Services.AddScoped<IMonitoringService, MonitoringService>();
+builder.Services.AddScoped<IAdminMonitoringService, AdminMonitoringService>();
 builder.Services.AddHostedService<ExpiredAttemptSubmitter>();
 
 builder.Services.AddControllers()

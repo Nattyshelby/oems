@@ -9,6 +9,8 @@ const PATHS = {
   warn: <><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></>,
   check: <><path d="M5 12l5 5 9-10" /></>,
   plus: <><path d="M12 5v14M5 12h14" /></>,
+  clock: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></>,
+  flag: <><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></>,
   lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
 };
 

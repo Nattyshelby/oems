@@ -38,10 +38,11 @@ export default function App() {
       <Route path="/access-denied" element={<AccessDeniedPage />} />
 
       <Route element={<ProtectedRoute roles={['Student']} />}>
+        {/* Exam mode: the exam page has no sidebar, so it sits outside AppLayout. */}
+        <Route path="/student/attempts/:id" element={<ExamTaking />} />
         <Route element={<AppLayout />}>
           <Route path="/student/exams" element={<StudentExams />} />
           <Route path="/student/exams/:id" element={<ExamInstructions />} />
-          <Route path="/student/attempts/:id" element={<ExamTaking />} />
           <Route path="/student/attempts/:id/submitted" element={<ExamSubmitted />} />
           <Route path="/student/results" element={<StudentResults />} />
         </Route>

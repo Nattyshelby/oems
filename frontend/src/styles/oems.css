@@ -105,3 +105,6 @@ button.nav-item{border:0;background:none;font:inherit;width:100%;text-align:left
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 select.input{appearance:auto}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Printing a report: hide the sidebar and the controls. */
+@media print{.side,.no-print{display:none!important}body{background:#fff}.main{padding:0}}

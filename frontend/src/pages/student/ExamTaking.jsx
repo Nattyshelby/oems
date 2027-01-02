@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { sendAttemptEvent } from '../../api/monitoring.js';
 import { autoSubmitAttempt, getAttempt, saveAnswer, submitAttempt } from '../../api/student.js';
 import Alert from '../../components/Alert.jsx';
 import Badge from '../../components/Badge.jsx';
@@ -87,6 +88,32 @@ export default function ExamTaking() {
   }, [attempt, onTimeUp]);
 
   const locked = timeUp || Boolean(attempt?.isSubmitted);
+
+  // US-06: tell the server when the student leaves or returns to this page. Nothing changes on screen and the
+  // timer keeps running, because it is based on the server's end time. A failed call is ignored on purpose.
+  const away = useRef(false);
+  useEffect(() => {
+    if (!attempt || attempt.isSubmitted || locked) return undefined;
+    const lost = () => {
+      if (away.current) return;
+      away.current = true;
+      sendAttemptEvent(id, 'FocusLost').catch(() => {});
+    };
+    const regained = () => {
+      if (!away.current) return;
+      away.current = false;
+      sendAttemptEvent(id, 'FocusRegained').catch(() => {});
+    };
+    const onVisibility = () => (document.hidden ? lost() : regained());
+    window.addEventListener('blur', lost);
+    window.addEventListener('focus', regained);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', lost);
+      window.removeEventListener('focus', regained);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [attempt, locked, id]);
 
   const choose = async (questionId, optionId) => {
     if (locked) return;

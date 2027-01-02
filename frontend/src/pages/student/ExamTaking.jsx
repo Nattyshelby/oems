@@ -250,7 +250,7 @@ export default function ExamTaking() {
           </section>
         </div>
 
-        <aside>
+        <aside className="exam-aside">
           <div className="nav-panel">
             <h2>Questions</h2>
             <div className="qgrid">

@@ -188,15 +188,12 @@ function ErrorLogTab() {
       {detail && (
         <div className="overlay fixed" role="presentation" onClick={() => setDetail(null)}>
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="err-title" style={{ maxWidth: 760 }} onClick={(e) => e.stopPropagation()}>
-            <div className="row spread" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-              <h2 id="err-title" className="h2" style={{ marginBottom: 8 }}>Error {detail.errorLogId}</h2>
-              <button type="button" className="btn ghost sm" onClick={() => setDetail(null)} autoFocus>Close</button>
-            </div>
+            <h2 id="err-title" className="h2" style={{ marginBottom: 8 }}>Error {detail.errorLogId}</h2>
             <p className="sub">{new Date(detail.occurredAt).toLocaleString()} in {detail.source}</p>
             <p style={{ margin: '12px 0' }}>{detail.errorMessage}</p>
             <pre style={{ maxHeight: '35vh', overflow: 'auto', background: 'var(--bg)', padding: 12, borderRadius: 8, fontSize: 12, whiteSpace: 'pre-wrap' }}>{detail.stackTrace || 'No stack trace was recorded.'}</pre>
             <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
-              <button type="button" className="btn primary" onClick={() => setDetail(null)}>Close</button>
+              <button type="button" className="btn primary" onClick={() => setDetail(null)} autoFocus>Close</button>
             </div>
           </div>
         </div>
